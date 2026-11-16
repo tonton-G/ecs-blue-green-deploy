@@ -4,4 +4,4 @@ node_modules/
 .terraform/
 *.tfstate
 *.tfstate.*
-.terraform.tfvars
+*.tfvars
