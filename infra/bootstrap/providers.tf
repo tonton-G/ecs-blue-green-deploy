@@ -15,7 +15,7 @@ provider "aws" {
     tags = {
       Project     = "ecs-blue-green"
       Environment = "shared"
-      Managedby   = "terraform"
+      ManagedBy   = "terraform"
     }
   }
 }
