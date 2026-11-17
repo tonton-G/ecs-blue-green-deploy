@@ -37,5 +37,5 @@ variable "alert_email" {
 
 variable "create_oidc_provider" {
   description = "GitHub OIDC provider"
-  type = bool
+  type        = bool
 }
