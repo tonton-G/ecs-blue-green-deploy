@@ -34,3 +34,8 @@ variable "alert_email" {
   description = "Email address for CloudWatch/SNS deployment alerts. Pass via TF_VAR_alert_email environment variable; never commit to version control."
   type        = string
 }
+
+variable "create_oidc_provider" {
+  description = "GitHub OIDC provider"
+  type = bool
+}
