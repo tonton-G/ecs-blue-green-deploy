@@ -80,3 +80,8 @@ resource "aws_s3_bucket_policy" "state" {
 
   depends_on = [aws_s3_bucket_public_access_block.state]
 }
+#module calling ecr
+module "ecr" {
+  source = "../modules/ecr"
+  name   = "blue-green-app"
+}
