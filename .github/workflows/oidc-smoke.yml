@@ -29,4 +29,4 @@ jobs:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/ecs-blue-green-gha-${{ inputs.role || 'plan' }}
           aws-region: ap-southeast-1
 
-      - run: aws sts
+      - run: aws sts get-caller-identity
