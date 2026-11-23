@@ -57,7 +57,7 @@ resource "aws_nat_gateway" "main" {
   subnet_id     = aws_subnet.public[local.azs[count.index]].id
 
   depends_on = [aws_internet_gateway.main]
-  tags   = { Name = "${var.name}-nat-${count.index}" }
+  tags       = { Name = "${var.name}-nat-${count.index}" }
 }
 
 resource "aws_route_table" "public" {
@@ -135,8 +135,8 @@ resource "aws_vpc_security_group_ingress_rule" "task_from_alb" {
 
 resource "aws_vpc_security_group_egress_rule" "task_https" {
   security_group_id = aws_security_group.task.id
-  cidr_ipv4 = var.cidr_block
-  ip_protocol = "tcp"
-  from_port = 443
-  to_port = 443
+  cidr_ipv4         = var.cidr_block
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
 }
