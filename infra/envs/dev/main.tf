@@ -11,3 +11,8 @@ module "alb" {
   public_subnet_ids     = module.network.public_subnet_ids
   alb_security_group_id = module.network.alb_security_group_id
 }
+
+module "observe" {
+  source = "../../modules/observe"
+  name   = "ecs-blue-green-dev-app"
+}
