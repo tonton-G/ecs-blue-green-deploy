@@ -15,3 +15,7 @@ variable "single_nat_gateway" {
   default     = true
 }
 
+variable "image_tag" {
+  description = "Image tag to deploy, the short git SHA"
+  type        = string
+}

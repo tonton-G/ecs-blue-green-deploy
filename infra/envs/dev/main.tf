@@ -16,3 +16,15 @@ module "observe" {
   source = "../../modules/observe"
   name   = "ecs-blue-green-dev-app"
 }
+
+module "ecs_service" {
+  source                       = "../../modules/ecs-service"
+  name                         = "ecs-blue-green-dev"
+  image_tag                    = var.image_tag
+  log_group_name               = module.observe.log_group_name
+  private_subnet_ids           = module.network.private_subnet_ids
+  task_security_group_id       = module.network.task_security_group_id
+  blue_target_group_arn        = module.alb.blue_target_group_arn
+  green_target_group_arn       = module.alb.green_target_group_arn
+  production_listener_rule_arn = module.alb.production_listener_rule_arn
+}
