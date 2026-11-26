@@ -18,4 +18,9 @@ variable "single_nat_gateway" {
 variable "image_tag" {
   description = "Image tag to deploy, the short git SHA"
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{7,40}$", var.image_tag))
+    error_message = "image_tag must be a git SHA of an image already pushed to ECR (e.g. -var image_tag=$(git rev-parse --short HEAD))"
+  }
 }
