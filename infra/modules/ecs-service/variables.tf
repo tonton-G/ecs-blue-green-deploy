@@ -12,6 +12,11 @@ variable "repository_name" {
 variable "image_tag" {
   description = "Image tag to deploy, short git SHA"
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{7,40}$", var.image_tag))
+    error_message = "image_tag must be the git SHA the image was built from (the tag pushed to ECR), not a placeholder"
+  }
 }
 
 variable "app_port" {
