@@ -31,7 +31,7 @@ variable "github_repo_id" {
 }
 
 variable "alert_email" {
-  description = "Email address for CloudWatch/SNS deployment alerts. Pass via TF_VAR_alert_email environment variable; never commit to version control."
+  description = "Email address for AWS Budgets notifications."
   type        = string
 }
 
