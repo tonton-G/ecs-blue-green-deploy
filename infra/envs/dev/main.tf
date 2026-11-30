@@ -13,8 +13,10 @@ module "alb" {
 }
 
 module "observe" {
-  source = "../../modules/observe"
-  name   = "ecs-blue-green-dev-app"
+  source         = "../../modules/observe"
+  name           = "ecs-blue-green-dev-app"
+  alb_arn_suffix = module.alb.alb_arn_suffix
+  alert_email    = var.alert_email
 }
 
 module "ecs_service" {
@@ -27,4 +29,5 @@ module "ecs_service" {
   blue_target_group_arn        = module.alb.blue_target_group_arn
   green_target_group_arn       = module.alb.green_target_group_arn
   production_listener_rule_arn = module.alb.production_listener_rule_arn
+  alarm_names                  = module.observe.alarm_names
 }

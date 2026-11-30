@@ -71,8 +71,19 @@ resource "aws_ecs_service" "main" {
   }
 
   deployment_configuration {
-    strategy             = "BLUE_GREEN"
+    strategy             = "CANARY"
     bake_time_in_minutes = 5
+
+    canary_configuration {
+      canary_percent              = 10
+      canary_bake_time_in_minutes = 5
+    }
+  }
+
+  alarms {
+    alarm_names = var.alarm_names
+    enable      = true
+    rollback    = true
   }
 
   deployment_circuit_breaker {

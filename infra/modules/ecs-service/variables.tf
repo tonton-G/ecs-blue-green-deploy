@@ -84,3 +84,8 @@ variable "production_listener_rule_arn" {
   description = "Listener rule ECS rewrites during deployments"
   type        = string
 }
+
+variable "alarm_names" {
+  description = "AWS alarm name for ecs resources"
+  type        = list(string)
+}

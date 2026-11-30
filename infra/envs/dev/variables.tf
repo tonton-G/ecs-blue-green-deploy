@@ -19,3 +19,8 @@ variable "image_tag" {
   description = "Image tag to deploy, the short git SHA"
   type        = string
 }
+
+variable "alert_email" {
+  description = "Email address subscribed to the alarm SNS topic"
+  type        = string
+}
