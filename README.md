@@ -86,10 +86,10 @@ terraform apply -var image_tag=$IMAGE_TAG
 terraform output alb_dns_name
 ```
 
-4. Set the repository variables and secret the workflows read.
+4. Set the repository variable and secrets the workflows read. The account ID is a secret so GitHub masks it in public logs.
 
 ```bash
-gh variable set AWS_ACCOUNT_ID --body <YOUR_ACCOUNT_ID>
+gh secret set AWS_ACCOUNT_ID --body <YOUR_ACCOUNT_ID>
 gh variable set IMAGE_TAG --body $IMAGE_TAG
 gh secret set ALERT_EMAIL --body <YOUR_EMAIL>
 ```
