@@ -1,4 +1,14 @@
-resource "aws_ecr_repository" "this" {
+moved {
+  from = aws_ecr_repository.this
+  to   = aws_ecr_repository.main
+}
+
+moved {
+  from = aws_ecr_lifecycle_policy.this
+  to   = aws_ecr_lifecycle_policy.main
+}
+
+resource "aws_ecr_repository" "main" {
   name                 = var.name
   image_tag_mutability = "IMMUTABLE"
 
@@ -7,8 +17,8 @@ resource "aws_ecr_repository" "this" {
   }
 }
 
-resource "aws_ecr_lifecycle_policy" "this" {
-  repository = aws_ecr_repository.this.name
+resource "aws_ecr_lifecycle_policy" "main" {
+  repository = aws_ecr_repository.main.name
 
   policy = jsonencode({
     rules = [
