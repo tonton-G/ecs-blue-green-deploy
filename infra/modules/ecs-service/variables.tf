@@ -86,6 +86,6 @@ variable "production_listener_rule_arn" {
 }
 
 variable "alarm_names" {
-  description = "AWS alarm name for ecs resources"
+  description = "Names of CloudWatch alarms that trigger a deployment rollback"
   type        = list(string)
 }
