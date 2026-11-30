@@ -4,13 +4,13 @@ Blue/green and canary deployments on ECS Fargate with automatic rollback on Clou
 
 ## What it proves
 
-A bad release is stopped by the platform, not by a person. A deliberately broken version, where half of its requests return 500, was caught by a CloudWatch alarm and rolled back by ECS with no human action. 58 of 4,500 requests failed (1.28%), all of them inside the 10% canary slice. Once the alarm fired, traffic was back on the previous version within 12 seconds, and the whole rollback finished about 5 minutes after the bad deploy started.
+A bad release is stopped by the platform, not by a person. A deliberately broken version, where half of its requests return 500, was caught by a CloudWatch alarm and rolled back by ECS with no human action. 58 of 4,500 requests failed (1.29%), all of them inside the 10% canary slice. Once the alarm fired, traffic was back on the previous version within 12 seconds, and the whole rollback finished about 6 minutes after the bad deploy started.
 
 A healthy release goes through untouched. Under steady load (k6, 5 requests per second for 20 minutes), a canary release completed in 12 minutes 25 seconds with 0 of 6,000 requests failed and a p95 latency of 44 ms. Killing a running task under load dropped 0 of 380 requests, and the replacement registered in 41 seconds. The whole environment rebuilds from code in about 2 minutes 15 seconds.
 
 ## Architecture
 
-<ARCHITECTURE_DIAGRAM>
+![Architecture diagram](docs/architecture.webp)
 
 The network is a VPC spread across two availability zones in ap-southeast-1. The Application Load Balancer sits in the public subnets. The application runs as ARM64 Fargate tasks in private subnets, behind two target groups, blue and green, that swap roles on every deployment. Tasks reach the internet through a NAT gateway: one in dev, and one per availability zone in prod's plan-only environment.
 
@@ -125,8 +125,6 @@ terraform destroy -var image_tag=$IMAGE_TAG
 ## Cost
 
 This runs on a self-funded personal account, so dev is destroyed after every session. The NAT gateway and the ALB are the main hourly costs while it is up. Bootstrap costs cents per month. Bootstrap also sets a monthly AWS budget with email alerts.
-
-Total cost: <TO_FILL>
 
 ## Limitations and next steps
 
