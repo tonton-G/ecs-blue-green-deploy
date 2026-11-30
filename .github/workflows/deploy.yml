@@ -1,0 +1,92 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+  workflow_dispatch:
+    inputs:
+      fail_rate:
+        description: Fraction of / requests that return 500
+        type: string
+        default: '0'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-1
+  CLUSTER: ecs-blue-green-dev
+  SERVICE: ecs-blue-green-dev-app
+  REPOSITORY: blue-green-app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/ecs-blue-green-gha-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          retry-max-attempts: 1
+
+      - id: ecr
+        if: github.event_name == 'push'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - if: github.event_name == 'push'
+        uses: docker/setup-qemu-action@v3
+
+      - if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@v3
+
+      - id: image
+        if: github.event_name == 'push'
+        run: |
+          tag=$(git rev-parse --short HEAD)
+          version=$(jq -r .version app/package.json)
+          uri="${{ steps.ecr.outputs.registry }}/${REPOSITORY}:${tag}"
+          docker buildx build --platform linux/arm64 --provenance=false \
+            --build-arg APP_VERSION="v${version}" -t "$uri" --push app/
+          echo "uri=$uri" >> "$GITHUB_OUTPUT"
+
+      - id: taskdef
+        env:
+          NEW_IMAGE: ${{ steps.image.outputs.uri }}
+          FAIL_RATE: ${{ github.event_name == 'push' && '0' || inputs.fail_rate }}
+        run: |
+          current=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)
+          aws ecs describe-task-definition --task-definition "$current" --query taskDefinition > current.json
+          jq --arg img "$NEW_IMAGE" --arg fr "$FAIL_RATE" '
+            (if $img != "" then .containerDefinitions[0].image = $img else . end)
+            | .containerDefinitions[0].environment |= (map(select(.name != "FAIL_RATE")) + [{name: "FAIL_RATE", value: $fr}])
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)
+          ' current.json > next.json
+          arn=$(aws ecs register-task-definition --cli-input-json file://next.json --query taskDefinition.taskDefinitionArn --output text)
+          echo "from=$current"
+          echo "to=$arn"
+          echo "arn=$arn" >> "$GITHUB_OUTPUT"
+
+      - env:
+          TASK_DEF: ${{ steps.taskdef.outputs.arn }}
+        run: |
+          dep=$(aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --task-definition "$TASK_DEF" --query service.currentServiceDeployment --output text)
+          echo "deployment=$dep"
+          while true; do
+            read -r status stage < <(aws ecs describe-service-deployments --service-deployment-arns "$dep" --query 'serviceDeployments[0].[status,lifecycleStage]' --output text)
+            echo "$(date -u +%H:%M:%S) $status $stage"
+            case "$status" in
+              SUCCESSFUL) exit 0 ;;
+              ROLLBACK_SUCCESSFUL|ROLLBACK_FAILED|STOPPED) exit 1 ;;
+            esac
+            sleep 15
+          done

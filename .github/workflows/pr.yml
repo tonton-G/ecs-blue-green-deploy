@@ -1,0 +1,38 @@
+name: pr
+
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/pr.yml'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, prod]
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_VAR_image_tag: ${{ vars.IMAGE_TAG }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/ecs-blue-green-gha-plan
+          aws-region: ap-southeast-1
+          retry-max-attempts: 1
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra/envs/${{ matrix.env }} init -input=false
+      - run: terraform -chdir=infra/envs/${{ matrix.env }} validate
+      - run: terraform -chdir=infra/envs/${{ matrix.env }} plan -input=false -no-color -lock-timeout=60s
